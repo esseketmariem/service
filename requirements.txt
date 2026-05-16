@@ -1,0 +1,24 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║           TICKET ANALYZER AI — Dépendances Python            ║
+# ╚══════════════════════════════════════════════════════════════╝
+#
+# Installation : pip install -r requirements.txt
+
+# ─── FastAPI & Serveur ASGI ───────────────────────────────────────────────────
+fastapi==0.115.0
+uvicorn[standard]==0.30.6         # Serveur ASGI haute performance
+
+# ─── Validation des données ───────────────────────────────────────────────────
+pydantic==2.9.2
+pydantic-settings==2.5.2          # Gestion des variables d'environnement
+
+# ─── Client HTTP Asynchrone ───────────────────────────────────────────────────
+httpx==0.27.2                     # Appels async vers Ollama
+
+# ─── Base de données (pour historique futur) ──────────────────────────────────
+asyncpg==0.29.0                   # Driver PostgreSQL async
+sqlalchemy==2.0.35                # ORM
+
+# ─── Utilitaires ──────────────────────────────────────────────────────────────
+python-dotenv==1.0.1              # Chargement fichier .env
+python-multipart==0.0.12         # Support formulaires multipart

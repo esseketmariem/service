@@ -1,0 +1,62 @@
+networks:
+  ticket-network:
+    driver: bridge
+    name: ticket-analyzer-network
+
+volumes:
+  postgres_data:
+    name: ticket-postgres-data
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: ticket-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tickets_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8"
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ticket-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d tickets_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ticket-ai-service
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      OLLAMA_BASE_URL: "http://host.docker.internal:11434"
+      OLLAMA_MODEL: "llama3:latest"
+      OLLAMA_TIMEOUT: "180"
+      DATABASE_URL: "postgresql://admin:password@postgres:5432/tickets_db"
+      LOG_LEVEL: "INFO"
+      DEBUG: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ticket-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]  # ✅ corrigé
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - ./app:/app/app
